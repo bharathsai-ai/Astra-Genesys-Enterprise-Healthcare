@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Astra Genesys | Enterprise Healthcare</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+            --p: #4f46e5; --s: #06b6d4; --d: #0f172a; --l: #f8fafc; 
+            --err: #ef4444; --success: #10b981; --glass: rgba(255, 255, 255, 0.9);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background: var(--l); color: var(--d); overflow-x: hidden; scroll-behavior: smooth; }
+
+        /* NAVIGATION */
+        nav { 
+            background: var(--glass); backdrop-filter: blur(25px); padding: 0.8rem 5%; 
+            display: flex; justify-content: space-between; align-items: center; 
+            position: fixed; width: 100%; top: 0; z-index: 1000; border-bottom: 1px solid rgba(0,0,0,0.08); 
+        }
+        .logo { font-size: 1.5rem; font-weight: 800; color: var(--p); letter-spacing: -1.5px; cursor: pointer; }
+        .logo span { color: var(--s); }
+        .nav-links { display: flex; list-style: none; gap: 4px; }
+        .nav-links a { 
+            text-decoration: none; color: var(--d); font-weight: 700; font-size: 0.62rem; 
+            padding: 10px 14px; border-radius: 12px; cursor: pointer; text-transform: uppercase;
+            transition: all 0.3s ease;
+        }
+        .nav-links a.active { background: var(--p); color: white; box-shadow: 0 8px 20px rgba(79,70,229,0.25); }
+
+        .container { margin-top: 110px; padding: 20px 5%; max-width: 1400px; margin-left: auto; margin-right: auto; padding-bottom: 100px; }
+        .page { display: none; animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+        .page.active { display: block; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 30px; margin-top: 30px; }
+        .card { 
+            background: white; border-radius: 32px; padding: 30px; border: 1px solid rgba(0,0,0,0.04); 
+            box-shadow: 0 15px 35px rgba(0,0,0,0.03); transition: 0.4s; position: relative;
+        }
+        .card:hover { transform: translateY(-8px); box-shadow: 0 25px 50px rgba(0,0,0,0.08); }
+        
+        .hero-img { width: 100%; height: 450px; object-fit: cover; border-radius: 45px; margin-bottom: 35px; }
+        .doc-profile-img { width: 100%; height: 350px; object-fit: cover; border-radius: 24px; margin-bottom: 20px; }
+        .badge { background: #eef2ff; color: var(--p); padding: 5px 14px; border-radius: 25px; font-size: 0.72rem; font-weight: 800; margin-bottom: 12px; display: inline-block; }
+
+        .tele-portal { display: grid; grid-template-columns: 2.5fr 1fr; gap: 25px; }
+        .video-box { background: #0f172a; border-radius: 32px; height: 500px; position: relative; overflow: hidden; border: 4px solid white; box-shadow: 0 20px 40px rgba(0,0,0,0.1); }
+        .remote-doc { width: 100%; height: 100%; object-fit: cover; }
+        .pip-cam { position: absolute; top: 25px; right: 25px; width: 130px; height: 180px; border-radius: 20px; border: 2px solid white; background: #334155; box-shadow: 0 10px 20px rgba(0,0,0,0.3); }
+        .call-ui { position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); display: flex; gap: 20px; }
+        .circle-btn { width: 55px; height: 55px; border-radius: 50%; border: none; background: rgba(255,255,255,0.15); color: white; backdrop-filter: blur(15px); cursor: pointer; }
+        .circle-btn.hangup { background: var(--err); }
+
+        .astra-voice { 
+            position: fixed; bottom: 40px; right: 40px; width: 80px; height: 80px; 
+            background: var(--p); border-radius: 50%; display: flex; align-items: center; 
+            justify-content: center; color: white; font-size: 2rem; cursor: pointer; 
+            box-shadow: 0 20px 40px rgba(79,70,229,0.4); z-index: 2000; border: 6px solid white;
+        }
+        .astra-voice.listening { background: var(--err); animation: ripple 1.2s infinite; }
+        @keyframes ripple { 0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); } 70% { box-shadow: 0 0 0 25px rgba(239, 68, 68, 0); } 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); } }
+
+        .btn-primary { padding: 18px 32px; border-radius: 18px; border: none; font-weight: 800; cursor: pointer; background: var(--p); color: white; width: 100%; font-size: 1rem; transition: 0.3s; }
+        .btn-primary:hover { transform: scale(1.02); opacity: 0.9; }
+    </style>
+</head>
+<body>
+
+    <div class="astra-voice" id="vBtn" onclick="activateAstra()"><i class="fas fa-microphone"></i></div>
+
+    <nav>
+        <div class="logo" onclick="nav('home')">ASTRA <span>GENESYS</span></div>
+        <ul class="nav-links">
+            <li><a onclick="nav('home')" class="active" id="n-home">Home</a></li>
+            <li><a onclick="nav('doctors')" id="n-doctors">Specialists</a></li>
+            <li><a onclick="nav('icu')" id="n-icu">Neural ICU</a></li>
+            <li><a onclick="nav('tele')" id="n-tele">Tele-Care</a></li>
+            <li><a onclick="nav('pharma')" id="n-pharma">Pharma</a></li>
+            <li><a onclick="nav('booking')" id="n-booking">Booking</a></li>
+            <li><a onclick="nav('records')" id="n-records">Records</a></li>
+            <li><a onclick="nav('contact')" id="n-contact">Contact</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        
+        <section id="home" class="page active">
+            <div style="background: linear-gradient(135deg, var(--d), #1e293b); color: white; border-radius: 40px; padding: 60px; margin-bottom: 40px;">
+                <h1 style="font-size: 3rem; font-weight: 800;">Astra Genesys</h1>
+                <p style="margin-top: 20px; font-size: 1.1rem; opacity: 0.8;">The Sovereign Medical City: Powered by Neural Intelligence.</p>
+            </div>
+            <img src="https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?q=80&w=2000" class="hero-img">
+        </section>
+
+        <section id="doctors" class="page">
+            <h2 style="font-size: 2.5rem; margin-bottom: 30px;">The Sovereign Medical Faculty</h2>
+            <div class="grid">
+                <div class="card">
+                    <img src="https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?q=80&w=800" class="doc-profile-img">
+                    <span class="badge">CHIEF SURGEON</span>
+                    <h3>Dr. Vikram Malhotra</h3>
+                    <p style="color: #64748b; font-size: 0.9rem;">Cardiac Robotics Specialist.</p>
+                </div>
+                <div class="card">
+                    <img src="https://images.unsplash.com/photo-1559839734-2b71f1536780?q=80&w=800" class="doc-profile-img">
+                    <span class="badge">NEURO-DIRECTOR</span>
+                    <h3>Dr. Ananya Reddy</h3>
+                    <p style="color: #64748b; font-size: 0.9rem;">Brain-Machine Interface Expert.</p>
+                </div>
+                <div class="card">
+                    <img src="https://images.unsplash.com/photo-1537368910025-700350fe46c7?q=80&w=800" class="doc-profile-img">
+                    <span class="badge">ONCOLOGY LEAD</span>
+                    <h3>Dr. Julian Thorne</h3>
+                    <p style="color: #64748b; font-size: 0.9rem;">Genomic Cancer Research.</p>
+                </div>
+                <div class="card">
+                    <img src="https://images.unsplash.com/photo-1594824476967-48c8b964273f?q=80&w=800" class="doc-profile-img">
+                    <span class="badge">RADIOLOGY CHIEF</span>
+                    <h3>Dr. Sarah Chen</h3>
+                    <p style="color: #64748b; font-size: 0.9rem;">Quantum Imaging Diagnostics.</p>
+                </div>
+                <div class="card">
+                    <img src="https://images.unsplash.com/photo-1622253692010-333f2da6031d?q=80&w=800" class="doc-profile-img">
+                    <span class="badge">ORTHO-ROBOTICS</span>
+                    <h3>Dr. Marcus Vance</h3>
+                    <p style="color: #64748b; font-size: 0.9rem;">Bio-Mechanical Joint Repair.</p>
+                </div>
+                <div class="card">
+                    <img src="https://images.unsplash.com/photo-1551836022-d5d88e9218df?q=80&w=800" class="doc-profile-img">
+                    <span class="badge">PEDIATRIC CHIEF</span>
+                    <h3>Dr. Elena Rossi</h3>
+                    <p style="color: #64748b; font-size: 0.9rem;">Neonatal AI-Care Specialist.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="icu" class="page">
+            <h2 style="margin-bottom:25px;">Neural Grid Monitoring</h2>
+            <div class="grid">
+                <div class="card" style="background: #000; border: none; text-align: center; grid-column: span 2;">
+                    <img src="https://images.unsplash.com/photo-1551076805-e1869033e561?q=80&w=1200" style="width:100%; height:300px; object-fit:cover; border-radius:20px; opacity:0.7; margin-bottom:20px;">
+                    <div style="height:60px; background:url('https://i.stack.imgur.com/83uXU.gif'); background-size: contain; margin-bottom: 20px; filter: hue-rotate(90deg);"></div>
+                    <h3 style="color: var(--success); font-family: monospace; letter-spacing: 2px;">ALL SYSTEMS NOMINAL | WARD ALPHA-7</h3>
+                </div>
+                <div class="card">
+                    <img src="https://images.unsplash.com/photo-1530026405186-ed1f139313f8?q=80&w=600" style="width:100%; height:150px; object-fit:cover; border-radius:15px; margin-bottom:15px;">
+                    <h4>Bio-Telemetry</h4>
+                    <p style="font-size:0.8rem; color:#64748b;">Real-time sync with patient neural lace. Latency: 0.4ms.</p>
+                </div>
+                <div class="card">
+                    <img src="https://images.unsplash.com/photo-1581093588401-fbb62a02f120?q=80&w=600" style="width:100%; height:150px; object-fit:cover; border-radius:15px; margin-bottom:15px;">
+                    <h4>Robotic Life Support</h4>
+                    <p style="font-size:0.8rem; color:#64748b;">Automated oxygenation and nutrient delivery systems.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="tele" class="page">
+            <h2 style="margin-bottom:25px;">Encrypted Virtual Portal</h2>
+            <div class="tele-portal">
+                <div class="video-box">
+                    <img src="https://images.unsplash.com/photo-1559839734-2b71f1536780?q=80&w=1200" class="remote-doc">
+                    <div class="pip-cam"></div>
+                    <div class="call-ui">
+                        <button class="circle-btn"><i class="fas fa-microphone"></i></button>
+                        <button class="circle-btn"><i class="fas fa-video"></i></button>
+                        <button class="circle-btn hangup" onclick="nav('home')"><i class="fas fa-phone-slash"></i></button>
+                    </div>
+                </div>
+                <div>
+                    <div class="card" style="margin-bottom:20px;">
+                        <h4>Session Quality</h4>
+                        <p style="color: var(--success); font-weight: 800; font-size: 0.8rem; margin-top: 10px;">Dr. Ananya Reddy (Active)</p>
+                    </div>
+                    <div class="card">
+                        <h4>Live Vitals</h4>
+                        <div style="height:50px; background:url('https://i.stack.imgur.com/83uXU.gif'); margin:15px 0;"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="pharma" class="page">
+            <h2 style="margin-bottom:25px;">Precision Apothecary & Labs</h2>
+            <div class="grid">
+                <div class="card">
+                    <img src="https://images.unsplash.com/photo-1587854692152-cbe660feac88?q=80&w=800" style="width:100%; height:200px; object-fit:cover; border-radius:18px; margin-bottom:15px;">
+                    <span class="badge">BIOLOGICALS</span>
+                    <h3>Precision Bio-Meds</h3>
+                    <p style="color:#64748b; font-size:0.85rem; line-height:1.5;">Custom-synthesized medications based on your <b>DNA sequencing</b>. Our lab uses CRISPR technology to ensure 99.9% compatibility with your biological profile.</p>
+                </div>
+                <div class="card">
+                    <img src="https://images.unsplash.com/photo-1512069772995-ec65ed45afd6?q=80&w=800" style="width:100%; height:200px; object-fit:cover; border-radius:18px; margin-bottom:15px;">
+                    <span class="badge">AUTOMATED DISPATCH</span>
+                    <h3>Drone Delivery</h3>
+                    <p style="color:#64748b; font-size:0.85rem; line-height:1.5;">Prescriptions dispatched within 15 minutes of consultation via our <b>Sky-Net Drone Fleet</b>. Cold-chain verified for insulin and vaccines.</p>
+                </div>
+                <div class="card">
+                    <img src="https://images.unsplash.com/photo-1585435557343-3b092031a831?q=80&w=800" style="width:100%; height:200px; object-fit:cover; border-radius:18px; margin-bottom:15px;">
+                    <span class="badge">BLOCKCHAIN SECURED</span>
+                    <h3>Vault Authentication</h3>
+                    <p style="color:#64748b; font-size:0.85rem; line-height:1.5;">Every dosage is tracked on a <b>private blockchain ledger</b> to prevent counterfeit supply and ensure absolute purity standards.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="booking" class="page">
+            <div class="card" style="max-width: 800px; margin: auto; padding: 40px; display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
+                <div style="background: #f8fafc; padding: 20px; border-radius: 20px; text-align: center;">
+                    <img src="https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?q=80&w=400" id="bookImg" style="width: 100%; height: 200px; object-fit: cover; border-radius: 15px; margin-bottom: 15px;">
+                    <h4 id="bookName">Select Specialist Below</h4>
+                </div>
+                <div>
+                    <h2 style="margin-bottom: 20px;">Reserve Slot</h2>
+                    <select onchange="updateBooking(this.value)" style="width:100%; padding:15px; border-radius:12px; border:1px solid #e2e8f0; margin-bottom:15px;">
+                        <option value="1">Dr. Vikram Malhotra (Cardiac)</option>
+                        <option value="2">Dr. Ananya Reddy (Neuro)</option>
+                        <option value="3">Dr. Julian Thorne (Oncology)</option>
+                    </select>
+                    <input type="date" style="width:100%; padding:15px; border-radius:12px; border:1px solid #e2e8f0; margin-bottom:15px;">
+                    <button class="btn-primary" onclick="alert('Confirmed!')">Confirm Selection</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="records" class="page">
+            <h2 style="margin-bottom:25px;">Neural Health Vault</h2>
+            <div class="grid">
+                <div class="card" style="display: flex; align-items: center; justify-content: space-between; grid-column: span 2;">
+                    <div style="display:flex; align-items:center; gap:20px;">
+                        <i class="fas fa-fingerprint" style="font-size: 2.5rem; color: var(--p);"></i>
+                        <div>
+                            <h4>Identity Verified</h4>
+                            <p style="color:var(--success); font-size:0.8rem;">Sovereign Encryption Level: Tier 1</p>
+                        </div>
+                    </div>
+                    <span class="badge" style="margin:0;">SECURE SESSION</span>
+                </div>
+                <div class="card">
+                    <i class="fas fa-file-pdf" style="color:#ef4444; font-size:2rem; margin-bottom:15px;"></i>
+                    <h4>MRI Neural Scan</h4>
+                    <p style="font-size:0.75rem; color:#64748b;">Dated: Feb 28, 2026</p>
+                    <button class="btn-primary" style="margin-top:15px; padding:10px; font-size:0.7rem;">Download</button>
+                </div>
+                <div class="card">
+                    <i class="fas fa-dna" style="color:var(--s); font-size:2rem; margin-bottom:15px;"></i>
+                    <h4>Genomic Report</h4>
+                    <p style="font-size:0.75rem; color:#64748b;">Dated: Jan 15, 2026</p>
+                    <button class="btn-primary" style="margin-top:15px; padding:10px; font-size:0.7rem;">View Online</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="contact" class="page">
+            <h2 style="font-size: 2.5rem; margin-bottom: 30px;">Global Response center</h2>
+            <div class="grid">
+                <div class="card" style="border-left: 10px solid var(--err);">
+                    <span class="badge" style="background: #fee2e2; color: var(--err);">24/7 EMERGENCY</span>
+                    <h3 style="margin-top: 10px;">Dispatch Hotline</h3>
+                    <h1 style="font-size: 4rem; color: var(--err); margin: 10px 0;">108</h1>
+                    <p style="color: #64748b; font-size: 0.85rem;">Average Response Time: <b>2.4 Minutes</b> in Vizag metro area.</p>
+                </div>
+                <div class="card">
+                    <span class="badge">HEADQUARTERS</span>
+                    <h3 style="margin-top: 10px;">Astra Sovereign City</h3>
+                    <p style="margin-top: 15px; color: #64748b; font-size: 0.9rem; line-height: 1.6;">
+                        Plot 42-A, Med-Tech Zone,<br>
+                        Health City, Arilova,<br>
+                        Visakhapatnam, AP, India - 530040
+                    </p>
+                    <p style="margin-top:10px; color:var(--p); font-weight:700;">care@astragenesys.com</p>
+                </div>
+                <div class="card">
+                    <span class="badge">DEPARTMENTS</span>
+                    <div style="margin-top: 15px; font-size: 0.85rem;">
+                        <p style="margin-bottom:8px;"><b>Main Desk:</b> +91 888-000-1111</p>
+                        <p style="margin-bottom:8px;"><b>Pharma:</b> Ext. 402</p>
+                        <p style="margin-bottom:8px;"><b>Neural ICU:</b> Ext. 911</p>
+                    </div>
+                </div>
+            </div>
+            <div class="card" style="margin-top:30px; background:var(--d); color:white; border:none; text-align:center;">
+                <p style="opacity:0.6;"><i class="fas fa-map-marked-alt"></i> Satellite Navigation Integrated | Authorized Personnel Only</p>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        function nav(id) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            document.getElementById('n-'+id)?.classList.add('active');
+            window.scrollTo({top: 0, behavior: 'smooth'});
+        }
+
+        function updateBooking(val) {
+            const img = document.getElementById('bookImg');
+            const name = document.getElementById('bookName');
+            if(val == "1") { img.src="https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?q=80&w=400"; name.innerText="Dr. Vikram Malhotra"; }
+            if(val == "2") { img.src="https://images.unsplash.com/photo-1559839734-2b71f1536780?q=80&w=400"; name.innerText="Dr. Ananya Reddy"; }
+            if(val == "3") { img.src="https://images.unsplash.com/photo-1537368910025-700350fe46c7?q=80&w=400"; name.innerText="Dr. Julian Thorne"; }
+        }
+
+        const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+        function activateAstra() {
+            document.getElementById('vBtn').classList.add('listening');
+            recognition.start();
+            speak("Astra online. Ready for command.");
+        }
+
+        recognition.onresult = (e) => {
+            const cmd = e.results[0][0].transcript.toLowerCase();
+            document.getElementById('vBtn').classList.remove('listening');
+            if(cmd.includes('home')) nav('home');
+            else if(cmd.includes('doctor')) nav('doctors');
+            else if(cmd.includes('icu')) nav('icu');
+            else if(cmd.includes('tele')) nav('tele');
+            else if(cmd.includes('pharma')) nav('pharma');
+            else if(cmd.includes('book')) nav('booking');
+            else if(cmd.includes('record')) nav('records');
+            else if(cmd.includes('contact')) nav('contact');
+            speak("Opening " + cmd);
+        };
+
+        function speak(text) { window.speechSynthesis.speak(new SpeechSynthesisUtterance(text)); }
+    </script>
+</body>
+</html>
